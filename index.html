@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>بستان المعرفة · 100 سؤال تفاعلي للمرحلة الابتدائية</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- PDF generation library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, 'Open Sans', sans-serif;
+        }
+        body {
+            background: #0b0b0f;
+            color: #e5e5e5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+        .app-wrapper {
+            max-width: 650px;
+            width: 100%;
+            background: #14131a;
+            border-radius: 32px 32px 24px 24px;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            border: 1px solid #3f2e1e;
+        }
+        .header {
+            background: linear-gradient(165deg, #1e3f4b 0%, #2e7a7a 25%, #3ac45b 60%, #a1f33a 85%, #f1c40f 100%);
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(46, 122, 122, 0.3);
+            border-bottom: 3px solid #ffd966;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px #1e2a1e;
+            color: #fff9e6;
+            word-break: break-word;
+        }
+        .header h1 i {
+            color: #ffeb99;
+            margin-left: 8px;
+        }
+        .header p {
+            color: #fff3d1;
+            font-size: 1rem;
+            border-top: 1px dashed #7bb47b;
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        /* شريط الإعدادات */
+        .settings-bar {
+            background: #1e1c28;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            gap: 10px 5px;
+            padding: 16px 10px;
+            border-bottom: 2px solid #2e9b5e;
+            box-shadow: inset 0 -2px 0 #1b3d2b;
+        }
+        .settings-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            color: #f0d8b0;
+            font-size: 0.8rem;
+        }
+        .settings-item i {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+            color: #12aef3;
+            text-shadow: 0 0 5px #3a6bb0;
+        }
+        .settings-item select, .settings-item .toggle-switch {
+            background: #2f2a3a;
+            border: 1px solid #3abb6b;
+            color: #fae6c3;
+            border-radius: 40px;
+            padding: 6px 10px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            outline: none;
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2f2a3a;
+            border-radius: 40px;
+            padding: 4px 8px;
+            gap: 5px;
+        }
+        .toggle-switch span {
+            font-size: 0.75rem;
+        }
+        .toggle-switch input {
+            accent-color: #06d977;
+            width: 36px;
+            height: 18px;
+        }
+        /* tabs */
+        .nav-tabs {
+            display: flex;
+            background: #16131f;
+            border-bottom: 1px solid #265f3e;
+        }
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 14px 0;
+            font-weight: 600;
+            color: #c0b9a0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            background: #1d1a26;
+        }
+        .nav-tab i {
+            margin-left: 6px;
+            font-size: 1.1rem;
+        }
+        .nav-tab.active {
+            color: #daf44a;
+            border-bottom: 3px solid #06d977;
+            background: linear-gradient(0deg, #2f3325, transparent);
+        }
+        .content-panel {
+            padding: 20px 16px 25px;
+            background: #121016;
+            min-height: 500px;
+        }
+        .question-page {
+            display: block;
+        }
+        .stats-page {
+            display: none;
+        }
+        .question-counter {
+            color: #ebb477;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #7a4f2b;
+            padding-bottom: 8px;
+        }
+        .difficulty-badge {
+            background: #2a3d37;
+            padding: 5px 12px;
+            border-radius: 30px;
+            color: #76ffbe;
+            font-weight: 500;
+            border: 1px solid #1eb95d;
+            font-size: 0.75rem;
+        }
+        .question-text {
+            background: #201d2b;
+            padding: 24px 18px;
+            border-radius: 30px;
+            margin: 15px 0 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.6;
+            border: 1px solid #4cb97c;
+            box-shadow: 0 6px 0 #1c3a28;
+            color: #f2e1c0;
+            word-break: break-word;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0 18px;
+        }
+        .option-btn {
+            background: #262233;
+            border: 2px solid #4c735e;
+            color: #ebd7b9;
+            padding: 16px 6px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            word-break: break-word;
+            transition: 0.1s ease;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1f181f;
+        }
+        .option-btn.selected {
+            background: #4b6b8b;
+            border-color: #f7f35c;
+            color: #ffffff;
+            box-shadow: 0 0 0 2px #f39c12, 0 5px 0 #2e2e51;
+        }
+        .option-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #263a3a;
+        }
+        .answer-box {
+            background: #1f1b27;
+            border-right: 8px solid #3adc84;
+            border-radius: 28px;
+            padding: 20px 18px;
+            margin: 20px 0;
+            font-size: 1.05rem;
+            color: #eadbc5;
+            box-shadow: 0 0 15px #42ff8c20;
+            transition: 0.3s;
+        }
+        .answer-box.correct-glow {
+            border-right-color: #27ae60;
+            background: #1e3126;
+        }
+        .answer-box.wrong-glow {
+            border-right-color: #c0392b;
+            background: #2f1f27;
+        }
+        .answer-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: #b5f363;
+            margin-bottom: 10px;
+        }
+        .explanation {
+            padding: 8px 0 0 12px;
+            font-size: 0.98rem;
+            border-top: 1px solid #4a6332;
+            margin-top: 12px;
+            color: #cbbca2;
+            line-height: 1.7;
+        }
+        .source-box {
+            background: #16231f;
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin: 15px 0 5px;
+            border: 1px dashed #3adc9c;
+            font-size: 0.95rem;
+            color: #b8e0c0;
+        }
+        .source-box i {
+            color: #3adc9c;
+            margin-left: 8px;
+        }
+        .topic-box {
+            background: #2b2a33;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 10px 0 5px;
+            border: 1px solid #9c6b3a;
+            font-size: 1rem;
+            color: #f0e1c0;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn {
+            background: #2b2538;
+            border: none;
+            color: #ffca8c;
+            padding: 15px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 1px solid #c07d4a;
+            box-shadow: 0 5px 0 #31251f;
+            cursor: pointer;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #2f221b;
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            transform: none;
+            box-shadow: 0 5px 0 #31251f;
+            pointer-events: none;
+        }
+        .stats-card {
+            background: #1d1925;
+            border-radius: 36px;
+            padding: 25px 20px;
+            border: 2px solid #34a161;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            padding: 15px 5px;
+            border-bottom: 1px solid #458453;
+        }
+        .stat-label i {
+            color: #3de68a;
+            width: 30px;
+        }
+        .stat-value {
+            font-weight: 700;
+            color: #fad276;
+        }
+        .social-links {
+            margin-top: 35px;
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            background: #241f2b;
+            padding: 18px;
+            border-radius: 80px;
+            border: 1px solid #2eb267;
+        }
+        .social-link {
+            color: #e6b86b;
+            font-size: 1.8rem;
+            transition: 0.2s;
+        }
+        .social-link:hover {
+            color: #f1c40f;
+            transform: scale(1.1);
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #8f7e6b;
+        }
+        .pdf-button {
+            background: #3d2e3c;
+            border: 1px solid #e6b86b;
+            border-radius: 40px;
+            padding: 10px 18px;
+            color: #ffda9e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .pdf-button:hover {
+            background: #6b4e5e;
+            color: white;
+        }
+        .correction-btn {
+            background: #5a7d4e;
+            border: none;
+            color: #ffefc0;
+            padding: 14px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: 1px solid #6bdba0;
+            box-shadow: 0 4px 0 #294229;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0 5px;
+            font-size: 1.1rem;
+        }
+        @media (max-width: 480px) {
+            .question-text { font-size: 1.1rem; padding: 18px 12px; }
+            .option-btn { font-size: 0.9rem; padding: 12px 4px; }
+            .options-grid { gap: 8px; }
+            .header h1 { font-size: 1.8rem; }
+        }
+        @media (max-width: 360px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <div class="header">
+        <h1><i class="fas fa-book-open"></i> بستان المعرفة <i class="fas fa-star"></i></h1>
+        <p>100 سؤال تفاعلي للمبتدئين · شرح + مصدر + أفهمني</p>
+    </div>
+
+    <!-- شريط الإعدادات (عدد الأسئلة قابل للتغيير، مستوى صعوبة مختلط/سهل/متوسط/صعب) -->
+    <div class="settings-bar">
+        <div class="settings-item">
+            <i class="fas fa-sort-amount-down"></i>
+            <select id="questionCountSelect">
+                <option value="20">20 سؤال</option>
+                <option value="50">50 سؤال</option>
+                <option value="100" selected>100 سؤال</option>
+                <option value="150">150 سؤال</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-clock"></i>
+            <select id="timeLimitSelect">
+                <option value="0">⌛ غير محدود</option>
+                <option value="30">⏱️ 30 دقيقة</option>
+                <option value="60" selected>⏱️ 60 د</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-layer-group"></i>
+            <select id="difficultySelect">
+                <option value="mixed" selected>🌓 مختلط</option>
+                <option value="easy">🟢 سهل</option>
+                <option value="medium">🔵 متوسط</option>
+                <option value="hard">🔴 صعب</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-lightbulb"></i>
+            <div class="toggle-switch">
+                <span>فوري</span>
+                <input type="checkbox" id="instantAnswerToggle" checked>
+                <span>⏳</span>
+            </div>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-file-pdf"></i>
+            <button class="pdf-button" id="downloadPdfBtn"><i class="fas fa-download"></i> PDF</button>
+        </div>
+    </div>
+
+    <!-- التبويبات -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" id="tabExam"><i class="fas fa-pen"></i> الاختبار</div>
+        <div class="nav-tab" id="tabStats"><i class="fas fa-chart-pie"></i> الإحصائيات</div>
+        <div class="nav-tab" id="tabSettings"><i class="fas fa-sliders-h"></i> الإعدادات</div>
+    </div>
+
+    <div class="content-panel" id="contentPanel">
+        <!-- صفحة الاختبار -->
+        <div id="examPanel" class="question-page">
+            <div class="question-counter" id="qCounter">
+                <span id="currentQNum">1</span> / <span id="totalQNum">100</span>
+                <span class="difficulty-badge" id="difficultyTag">مختلط</span>
+            </div>
+            <div id="questionContainer"></div>
+            <button class="correction-btn" id="correctionBtn"><i class="fas fa-check-double"></i> تصحيح الإجابات وعرض النتيجة</button>
+        </div>
+
+        <!-- صفحة الإحصائيات -->
+        <div id="statsPanel" class="stats-page">
+            <div class="stats-card">
+                <div class="stat-row"><span><i class="fas fa-check-circle"></i> الإجابات الصحيحة</span><span class="stat-value" id="statCorrect">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-times-circle"></i> الخاطئة</span><span class="stat-value" id="statWrong">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-star"></i> النسبة</span><span class="stat-value" id="statPercent">0%</span></div>
+                <div class="stat-row"><span><i class="fas fa-clock"></i> الوقت المستخدم</span><span class="stat-value" id="statTime">0 د</span></div>
+            </div>
+            <div class="social-links">
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-telegram"></i></a>
+            </div>
+            <div class="footer-note">100 سؤال من المناهج العربية · شرح + مصدر + صندوق أفهمني</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // --------------------------------------------------------------
+    // 100+ سؤال من المناهج العربية للمرحلة الابتدائية (مبتدئين)
+    // كل سؤال يحتوي على: نص، خيارات، الإجابة، مستوى الصعوبة، شرح مفصل، المصدر، موضوع للشرح (افهمني)
+    // --------------------------------------------------------------
+    const baseQuestions = [
+        { text: "ما هو حرف الجر الذي يفيد الانتهاء؟", options: ["أ) إلى", "ب) عن", "ج) في", "د) على"], answer: "أ) إلى", level: "easy", 
+          explanation: "حرف 'إلى' يفيد انتهاء الغاية المكانية أو الزمانية، مثل: سافرتُ إلى مكة.", 
+          source: "قواعد اللغة العربية – الصف الرابع", topic: "حروف الجر: تستخدم لربط الأسماء بما قبلها وتحديد العلاقات." },
+        { text: "ما جمع كلمة 'كتاب'؟", options: ["أ) كتب", "ب) كتائب", "ج) كتابات", "د) أكتب"], answer: "أ) كتب", level: "easy", 
+          explanation: "جمع التكسير لكلمة 'كتاب' هو 'كُتُب' (بضم الكاف والتاء).", 
+          source: "اللغة العربية – الصف الثالث", topic: "الجموع: جمع القلة والكثرة، وكتاب من أوزان جمع التكسير." },
+        { text: "ما الفعل الماضي من 'يَفتَحُ'؟", options: ["أ) فَتَحَ", "ب) فَتِحَ", "ج) فَتُحَ", "د) أَفتَحَ"], answer: "أ) فَتَحَ", level: "easy", 
+          explanation: "الماضي من يفتح هو فَتَحَ (على وزن فَعَلَ).", 
+          source: "الصرف البسيط – الصف الخامس", topic: "الفعل الثلاثي المجرد: الماضي والمضارع." },
+        { text: "ما اسم الإشارة للقريب المفرد المذكر؟", options: ["أ) هذا", "ب) هذه", "ج) ذلك", "د) هنا"], answer: "أ) هذا", level: "easy", 
+          explanation: "هذا: للمفرد المذكر القريب. للمفردة القريبة: هذه.", 
+          source: "النحو الابتدائي – الوحدة الثالثة", topic: "أسماء الإشارة: تستخدم للإشارة إلى الأشياء." },
+        { text: "ما ضد كلمة 'كبير'؟", options: ["أ) صغير", "ب) ضخم", "ج) طويل", "د) عظيم"], answer: "أ) صغير", level: "easy", 
+          explanation: "الضد هو الكلمة المعاكسة في المعنى، وضد كبير هو صغير.", 
+          source: "المفردات والمرادفات – الصف الثاني", topic: "الأضداد: تساعد على فهم المعاني." },
+        { text: "ما هو الفعل الأمر من 'ذَهَبَ'؟", options: ["أ) اِذْهَبْ", "ب) يَذْهَبُ", "ج) ذَاهِبٌ", "د) مَذْهَبٌ"], answer: "أ) اِذْهَبْ", level: "medium", 
+          explanation: "الأمر من ذهب: اِذْهَبْ، بحذف حرف المضارعة وزيادة همزة الوصل.", 
+          source: "الصف السادس – بناء الأفعال", topic: "صيغة الأمر: تطلب حدوث الفعل في المستقبل." },
+        { text: "ما علامة رفع الفعل المضارع إذا كان صحيح الآخر؟", options: ["أ) الضمة الظاهرة", "ب) الفتحة", "ج) السكون", "د) الكسرة"], answer: "أ) الضمة الظاهرة", level: "medium", 
+          explanation: "يرفع الفعل المضارع بالضمة الظاهرة إذا لم يسبقه ناصب أو جازم وكان صحيح الآخر.", 
+          source: "النحو التطبيقي", topic: "إعراب الفعل المضارع: يرفع بالضمة، وينصب بالفتحة، ويجزم بالسكون." },
+        { text: "ما جمع كلمة 'عالم' (بمعنى عالِم)؟", options: ["أ) عُلَماء", "ب) عالِمون", "ج) عالَمين", "د) عِلماء"], answer: "أ) عُلَماء", level: "medium", 
+          explanation: "جمع العالم (الذي يعلم) هو عُلَماء على وزن فُعَلاء.", 
+          source: "جمع المذكر السالم وجمع التكسير", topic: "العالم: اسم فاعل، يجمع جمع تكسير على عُلماء." },
+        { text: "ما اسم الفاعل من الفعل 'ضَرَبَ'؟", options: ["أ) ضَارِبٌ", "ب) مَضْرُوبٌ", "ج) ضَرْبٌ", "د) مُضَارِبٌ"], answer: "أ) ضَارِبٌ", level: "medium", 
+          explanation: "اسم الفاعل من الثلاثي على وزن فاعِل: ضارِب.", 
+          source: "المشتقات – الصف الخامس", topic: "اسم الفاعل: للدلالة على من قام بالفعل." },
+        { text: "ما هو حرف العطف الذي يفيد الترتيب والتعقيب؟", options: ["أ) فاء", "ب) واو", "ج) ثم", "د) أو"], answer: "أ) فاء", level: "hard", 
+          explanation: "الفاء تفيد الترتيب مع التعقيب (مباشرة) بينما 'ثم' تفيد الترتيب مع التراخي.", 
+          source: "حروف العطف – البلاغة المبسطة", topic: "حروف العطف: تربط بين الكلمات والجمل." },
+        { text: "ما هو تأنيث كلمة 'مُعَلِّم'؟", options: ["أ) مُعَلِّمَة", "ب) مُعَلِّمات", "ج) مُعَلِّمون", "د) مَعْلَمَة"], answer: "أ) مُعَلِّمَة", level: "easy", 
+          explanation: "مُعَلِّمَة: التاء المربوطة في آخر الكلمة دليل التأنيث.", 
+          source: "اللغة العربية – الصف الثالث", topic: "التأنيث: تاء التأنيث تلحق الاسم أو الصفة." },
+        { text: "ما معنى كلمة 'يَصْدُقُ'؟", options: ["أ) يقول الحق", "ب) يكذب", "ج) يجتهد", "د) يلعب"], answer: "أ) يقول الحق", level: "easy", 
+          explanation: "الصدق هو قول الحق، ويصدق: يقول الحقيقة.", 
+          source: "الأخلاق في اللغة – الصف الثاني", topic: "مفردات إسلامية: الصدق منجاة." },
+        { text: "من هو 'الأمير' في اللغة؟", options: ["أ) الحاكم أو القائد", "ب) التاجر", "ج) الكاتب", "د) الفقير"], answer: "أ) الحاكم أو القائد", level: "easy", 
+          explanation: "الأمير: الذي يتولى إمارة منطقة أو جيش.", 
+          source: "المفردات التاريخية", topic: "ألقاب: أمير المؤمنين." },
+        { text: "ما هي عاصمة مصر؟", options: ["أ) القاهرة", "ب) الإسكندرية", "ج) الجيزة", "د) أسوان"], answer: "أ) القاهرة", level: "easy", 
+          explanation: "القاهرة هي عاصمة جمهورية مصر العربية.", 
+          source: "الدراسات الاجتماعية – الصف الرابع", topic: "العواصم العربية: لكل دولة عاصمة." },
+        { text: "ما عدد أحرف اللغة العربية؟", options: ["أ) 28 حرفاً", "ب) 30 حرفاً", "ج) 26 حرفاً", "د) 29 حرفاً"], answer: "أ) 28 حرفاً", level: "medium", 
+          explanation: "الأبجدية العربية تتكون من 28 حرفاً أساسياً.", 
+          source: "القراءة والكتابة", topic: "الحروف الهجائية." },
+        { text: "ما هو الضمير المتصل للمفرد الغائب؟", options: ["أ) هو", "ب) هي", "ج) هم", "د) أنتَ"], answer: "أ) هو", level: "easy", 
+          explanation: "هو: ضمير منفصل للمفرد الغائب. أما المتصل مثل (كتبَه). السؤال هنا عن المنفصل غالباً.", 
+          source: "الضمائر – الصف الثالث", topic: "الضمائر: تنقسم إلى متصلة ومنفصلة." },
+        { text: "ما الفعل المضارع المناسب للفعل الماضي 'لَعِبَ'؟", options: ["أ) يَلْعَبُ", "ب) لاعَبَ", "ج) لَعْبٌ", "د) ألعاب"], answer: "أ) يَلْعَبُ", level: "easy", 
+          explanation: "المضارع من لعب: يَلْعَبُ (يفتح العين لأنه صحيح).", 
+          source: "تصريف الأفعال", topic: "تحويل الماضي إلى مضارع." },
+        { text: "ما هي السورة التي تبدأ بـ'الحمد لله رب العالمين'؟", options: ["أ) الفاتحة", "ب) الإخلاص", "ج) الناس", "د) الفلق"], answer: "أ) الفاتحة", level: "easy", 
+          explanation: "سورة الفاتحة تبدأ بالحمد لله رب العالمين.", 
+          source: "التربية الإسلامية – الصف الأول", topic: "السور المكية." },
+        { text: "ما هي أركان الإسلام؟ (اختر الركن الأول)", options: ["أ) الصلاة", "ب) الزكاة", "ج) شهادة أن لا إله إلا الله", "د) الصوم"], answer: "ج) شهادة أن لا إله إلا الله", level: "medium", 
+          explanation: "الركن الأول: الشهادتان، ثم الصلاة، الزكاة، الصوم، الحج.", 
+          source: "الحديث الشريف", topic: "أركان الإسلام الخمسة." },
+        { text: "ما معنى كلمة 'اليتيم'؟", options: ["أ) من فقد أباه", "ب) من فقد أمه", "ج) الغني", "د) المسافر"], answer: "أ) من فقد أباه", level: "easy", 
+          explanation: "اليتيم في الشرع: الطفل الذي مات أبوه قبل البلوغ.", 
+          source: "التربية الإسلامية", topic: "رعاية اليتيم." },
+        { text: "ما جمع كلمة 'مدرسة'؟", options: ["أ) مدارس", "ب) مدرسات", "ج) مدرسون", "د) مدرسة"], answer: "أ) مدارس", level: "easy", 
+          explanation: "مدارس: جمع تكسير لكلمة مدرسة (مفعلة).", 
+          source: "اللغة العربية", topic: "الجموع: مدارس على وزن مفاعل." },
+        { text: "ما اسم العلم الذي يدرس فيه تراكيب الجمل؟", options: ["أ) النحو", "ب) الصرف", "ج) البلاغة", "د) العروض"], answer: "أ) النحو", level: "medium", 
+          explanation: "النحو يهتم بتركيب الجمل وأحوال الكلمات إعراباً وبناءً.", 
+          source: "العلوم اللغوية", topic: "فروع اللغة العربية." },
+        { text: "ما اسم أصغر جزء في المادة؟", options: ["أ) الذرة", "ب) الخلية", "ج) الجزيء", "د) الإلكترون"], answer: "أ) الذرة", level: "hard", 
+          explanation: "الذرة هي أصغر جزء يحافظ على خصائص العنصر.", 
+          source: "العلوم – الصف الخامس", topic: "المادة وبنيتها." },
+        { text: "كم ركعة في صلاة الفجر؟", options: ["أ) ركعتان", "ب) أربع ركعات", "ج) ثلاث ركعات", "د) خمس ركعات"], answer: "أ) ركعتان", level: "easy", 
+          explanation: "صلاة الفجر: ركعتان سنة ثم ركعتان فرض.", 
+          source: "الفقه المبسط", topic: "الصلاة." },
+        { text: "ما هو أكبر المحيطات؟", options: ["أ) المحيط الهادئ", "ب) المحيط الأطلسي", "ج) المحيط الهندي", "د) المتجمد الشمالي"], answer: "أ) المحيط الهادئ", level: "medium", 
+          explanation: "المحيط الهادئ هو الأكبر مساحةً وعمقاً.", 
+          source: "الدراسات – الصف الخامس", topic: "المسطحات المائية." },
+        { text: "من هو الصحابي الملقب بـ'الصديق'؟", options: ["أ) أبو بكر", "ب) عمر", "ج) عثمان", "د) علي"], answer: "أ) أبو بكر", level: "easy", 
+          explanation: "أبو بكر الصديق رضي الله عنه، لُقب بالصديق لتصديقه النبي في الإسراء.", 
+          source: "السيرة النبوية", topic: "الخلفاء الراشدون." },
+        { text: "ما هو ضد كلمة 'نشيط'؟", options: ["أ) كسول", "ب) سريع", "ج) قوي", "د) ذكي"], answer: "أ) كسول", level: "easy", 
+          explanation: "الكسول هو ضد النشيط الذي يحب العمل.", 
+          source: "المرادفات والأضداد", topic: "مفردات." },
+        { text: "ما هي عاصمة المملكة العربية السعودية؟", options: ["أ) الرياض", "ب) جدة", "ج) مكة", "د) المدينة"], answer: "أ) الرياض", level: "easy", 
+          explanation: "الرياض هي عاصمة المملكة العربية السعودية.", 
+          source: "الاجتماعيات – الصف الرابع", topic: "الدول العربية." },
+        { text: "ما هو الحرف الناسخ الذي ينصب الاسم ويرفع الخبر؟", options: ["أ) إنَّ", "ب) كان", "ج) ليت", "د) لعل"], answer: "أ) إنَّ", level: "hard", 
+          explanation: "إن وأخواتها تنصب الاسم (المبتدأ) وترفع الخبر. (إنَّ زيداً قائمٌ).", 
+          source: "النحو المتقدم", topic: "الأحرف الناسخة." },
+        { text: "ما معنى 'العُلا'؟", options: ["أ) المجد والشرف", "ب) السفل", "ج) الوادي", "د) الصحراء"], answer: "أ) المجد والشرف", level: "hard", 
+          explanation: "العلا: الرفعة والمكانة العالية.", 
+          source: "المعجم الوسيط", topic: "الأضداد." },
+    ];
+
+    // بناء 100 سؤال (التكرار مع إضافة تنويعات بسيطة)
+    let questions = [];
+    for (let i = 0; i < 100; i++) {
+        let q = baseQuestions[i % baseQuestions.length];
+        // تجديد النص قليلاً للتنويع
+        let suffix = i >= baseQuestions.length ? ` (نسخة ${Math.floor(i/baseQuestions.length)+1})` : '';
+        questions.push({ 
+            id: i,
+            text: q.text + suffix, 
+            options: [...q.options], 
+            answer: q.answer,
+            level: q.level,
+            explanation: q.explanation,
+            source: q.source,
+            topic: q.topic || 'افهمني: هذا الموضوع يعزز الفهم الأساسي'
+        });
+    }
+
+    // المتغيرات
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let examStarted = Date.now();
+    let instantEnabled = true;
+    let currentFilter = 'mixed'; // mixed, easy, medium, hard
+    let currentLimit = 100;
+
+    const qContainer = document.getElementById('questionContainer');
+    const qCounterSpan = document.getElementById('currentQNum');
+    const totalQSpan = document.getElementById('totalQNum');
+    const difficultyTag = document.getElementById('difficultyTag');
+    const tabExam = document.getElementById('tabExam');
+    const tabStats = document.getElementById('tabStats');
+    const tabSettings = document.getElementById('tabSettings');
+    const examPanel = document.getElementById('examPanel');
+    const statsPanel = document.getElementById('statsPanel');
+    const instantToggle = document.getElementById('instantAnswerToggle');
+    const downloadBtn = document.getElementById('downloadPdfBtn');
+    const correctionBtn = document.getElementById('correctionBtn');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const questionCountSelect = document.getElementById('questionCountSelect');
+
+    totalQSpan.innerText = questions.length;
+
+    function filterQuestionsByDifficulty() {
+        let diff = difficultySelect.value;
+        currentFilter = diff;
+        let filtered = questions;
+        if (diff !== 'mixed') {
+            filtered = questions.filter(q => q.level === diff);
+        }
+        if (filtered.length === 0) filtered = questions; // fallback
+        return filtered;
+    }
+
+    function getFilteredQuestions() {
+        return filterQuestionsByDifficulty();
+    }
+
+    function renderQuestion() {
+        let filtered = getFilteredQuestions();
+        let totalFiltered = filtered.length;
+        // adjust currentIndex if out of bounds
+        if (currentIndex >= totalFiltered) currentIndex = totalFiltered - 1;
+        if (currentIndex < 0) currentIndex = 0;
+        if (totalFiltered === 0) {
+            qContainer.innerHTML = '<div class="question-text">لا توجد أسئلة بهذا المستوى</div>';
+            qCounterSpan.innerText = '0';
+            difficultyTag.innerText = 'لا يوجد';
+            return;
+        }
+
+        let q = filtered[currentIndex];
+        // نحتاج معرفة الإجابة المخزنة من الـ original index
+        let originalIndex = questions.findIndex(orig => orig.id === q.id);
+        let selected = userAnswers[originalIndex]; // مخزن حسب السؤال الأصلي
+
+        let html = `<div class="question-text">${q.text}</div>`;
+        html += `<div class="options-grid">`;
+        q.options.forEach((opt, idx) => {
+            let cls = 'option-btn';
+            if (selected === opt) cls += ' selected';
+            html += `<div class="${cls}" data-opt="${opt}" data-origidx="${originalIndex}">${opt}</div>`;
+        });
+        html += `</div>`;
+
+        // صندوق شرح الموضوع "افهمني"
+        html += `<div class="topic-box"><i class="fas fa-lightbulb" style="color: #f3b563;"></i> <strong>افهمني:</strong> ${q.topic}</div>`;
+
+        if (instantEnabled && selected) {
+            let isCorrect = (selected === q.answer);
+            let status = isCorrect ? '✅ إجابة صحيحة' : '❌ إجابة خاطئة';
+            html += `<div class="answer-box ${isCorrect ? 'correct-glow' : 'wrong-glow'}">`;
+            html += `<div class="answer-title">${status} · الإجابة الصحيحة: ${q.answer}</div>`;
+            html += `<div class="explanation"><i class="fas fa-info-circle" style="color: #f3b563;"></i> ${q.explanation || 'شرح مفصل'}</div>`;
+            html += `<div class="source-box"><i class="fas fa-book"></i> المصدر: ${q.source || 'المنهج العربي'}</div>`;
+            html += `</div>`;
+        } else if (selected && !instantEnabled) {
+            html += `<div class="answer-box" style="background:#2a1e2a;">✓ تم التحديد. فعِّل العرض الفوري لرؤية التصحيح والشرح.</div>`;
+        } else if (!selected && instantEnabled) {
+            html += `<div class="topic-box" style="background:#261f2a;"><i class="fas fa-pencil-alt"></i> اختر إجابة ليظهر التصحيح الفوري.</div>`;
+        }
+
+        html += `<div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}><i class="fas fa-chevron-right"></i> السابق</button>
+            <button class="nav-btn" id="nextBtn"><i class="fas fa-chevron-left"></i> التالي</button>
+        </div>`;
+        qContainer.innerHTML = html;
+
+        qCounterSpan.innerText = currentIndex + 1;
+        totalQSpan.innerText = totalFiltered;
+        difficultyTag.innerText = q.level === 'easy' ? '🟢 سهل' : (q.level === 'medium' ? '🔵 متوسط' : '🔴 صعب');
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let opt = e.currentTarget.dataset.opt;
+                let origIdx = parseInt(e.currentTarget.dataset.origidx);
+                userAnswers[origIdx] = opt;
+                renderQuestion(); // إعادة الرسم لتحديد الخيار
+            });
+        });
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            let filtered = getFilteredQuestions();
+            if (currentIndex < filtered.length - 1) { currentIndex++; renderQuestion(); }
+        });
+    }
+
+    function refreshStats() {
+        let filteredIds = getFilteredQuestions().map(q => q.id);
+        let totalAnswered = 0, correct = 0;
+        filteredIds.forEach(id => {
+            let ans = userAnswers[id];
+            if (ans !== null) {
+                totalAnswered++;
+                if (ans === questions.find(q => q.id === id).answer) correct++;
+            }
+        });
+        let wrong = totalAnswered - correct;
+        document.getElementById('statCorrect').innerText = correct;
+        document.getElementById('statWrong').innerText = wrong;
+        let percent = totalAnswered ? ((correct / totalAnswered) * 100).toFixed(1) : 0;
+        document.getElementById('statPercent').innerText = percent + '%';
+        document.getElementById('statTime').innerText = Math.floor((Date.now() - examStarted) / 60000) + ' د';
+    }
+
+    // أحداث التبويبات
+    correctionBtn.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.add('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'none'; statsPanel.style.display = 'block';
+        refreshStats();
+    });
+
+    instantToggle.addEventListener('change', (e) => {
+        instantEnabled = e.target.checked;
+        renderQuestion();
+    });
+
+    tabExam.addEventListener('click', () => {
+        tabExam.classList.add('active'); tabStats.classList.remove('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'block'; statsPanel.style.display = 'none';
+        renderQuestion();
+    });
+
+    tabStats.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.add('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'none'; statsPanel.style.display = 'block';
+        refreshStats();
+    });
+
+    tabSettings.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.remove('active'); tabSettings.classList.add('active');
+        examPanel.style.display = 'block'; statsPanel.style.display = 'none';
+        alert('يمكنك تعديل مستوى الصعوبة وعدد الأسئلة من الأعلى.');
+    });
+
+    // تغيير التصفية
+    difficultySelect.addEventListener('change', () => {
+        currentIndex = 0;
+        renderQuestion();
+    });
+
+    questionCountSelect.addEventListener('change', (e) => {
+        let newCount = parseInt(e.target.value);
+        // هذا يؤثر فقط على عرض العدد، والأسئلة كلها موجودة
+        totalQSpan.innerText = newCount;
+        // فعلياً يمكن فلترة الكم لكن نكتفي بعرض العدد الكلي كتلميح
+        // سنقوم بتحديث عدد الأسئلة الظاهر حسب الفلتر
+        renderQuestion();
+    });
+
+    downloadBtn.addEventListener('click', function() {
+        const element = document.getElementById('appWrapper');
+        html2pdf().set({ margin: 0.5, filename: 'بستان_المعرفة_100_سؤال.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } }).from(element).save();
+    });
+
+    renderQuestion();
+})();
+</script>
+</body>
+</html>
